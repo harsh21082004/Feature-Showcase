@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import styles from './FeatureShowcase.module.css';
 
-const features = [{
+// Your features data remains the same...
+const features = [
+  {
     featureNumber: 1,
     title: 'Seamless Integration',
     description: [
@@ -52,104 +54,79 @@ const features = [{
 const FeatureShowcase = () => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isSticky, setIsSticky] = useState(false);
-  const [allowPageScroll, setAllowPageScroll] = useState(false);
-
+  
   const sectionRef = useRef(null);
-  const contentRef = useRef(null);
   const isScrolling = useRef(false);
 
   const activeFeature = features[activeIndex];
 
-  const handleFeatureClick = (index) => {
-    setActiveIndex(index);
-    setAllowPageScroll(false);
-  };
+  const handleFeatureClick = (index) => setActiveIndex(index);
+  const handleNext = () => setActiveIndex((prev) => (prev + 1) % features.length);
+  const handlePrev = () => setActiveIndex((prev) => (prev - 1 + features.length) % features.length);
 
-  const handleNext = () => {
-    setActiveIndex((prev) => (prev + 1) % features.length);
-    setAllowPageScroll(false);
-  };
-  const handlePrev = () => {
-    setActiveIndex((prev) => (prev - 1 + features.length) % features.length);
-    setAllowPageScroll(false);
-  };
-
+  // Effect for IntersectionObserver (sticky behavior)
   useEffect(() => {
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        setIsSticky(entry.isIntersecting);
-        if (!entry.isIntersecting) {
-            setAllowPageScroll(false);
-        }
-      }, {
-        threshold: 0.5
-      }
+      ([entry]) => setIsSticky(entry.isIntersecting),
+      { threshold: 0.5 }
     );
-
-    if (sectionRef.current) {
-      observer.observe(sectionRef.current);
-    }
-
+    const currentSection = sectionRef.current;
+    if (currentSection) observer.observe(currentSection);
     return () => {
-      if (sectionRef.current) {
-        observer.unobserve(sectionRef.current);
-      }
+      if (currentSection) observer.unobserve(currentSection);
     };
   }, []);
 
+  // **FINAL FIX**: This entire effect now ONLY runs on desktop.
   useEffect(() => {
-    const handleWheel = (e) => {
-      if (!isSticky || allowPageScroll) return;
+    // Check if we are on a mobile device
+    const isMobile = window.matchMedia("(max-width: 768px)").matches;
+    if (isMobile) {
+      return; // Do not add the scroll listener on mobile
+    }
 
+    const handleWheel = (e) => {
+      if (!isSticky) return;
+
+      const isScrollingDown = e.deltaY > 0;
+      const isAtEnd = activeIndex === features.length - 1;
+      const isAtStart = activeIndex === 0;
+
+      if ((isScrollingDown && isAtEnd) || (!isScrollingDown && isAtStart)) {
+        return; // Allow native page scroll at the boundaries
+      }
+      
       e.preventDefault();
+
       if (isScrolling.current) return;
       isScrolling.current = true;
 
-      if (e.deltaY > 0) {
-        if (activeIndex < features.length - 1) {
-          setActiveIndex((prev) => prev + 1);
-        } else {
-          setAllowPageScroll(true);
-        }
-      } else {
-
-        if (activeIndex > 0) {
-          setActiveIndex((prev) => prev - 1);
-        } else {
-           setAllowPageScroll(true);
-        }
-      }
+      setActiveIndex((prev) => isScrollingDown ? prev + 1 : prev - 1);
       
       setTimeout(() => {
         isScrolling.current = false;
       }, 700);
     };
+
     const currentSection = sectionRef.current;
     if (currentSection) {
-      currentSection.addEventListener('wheel', handleWheel, {
-        passive: false
-      });
+        currentSection.addEventListener('wheel', handleWheel, { passive: false });
     }
-
     return () => {
       if (currentSection) {
         currentSection.removeEventListener('wheel', handleWheel);
       }
     };
-  }, [isSticky, activeIndex, allowPageScroll]);
+  }, [isSticky, activeIndex]);
 
   return (
     <section ref={sectionRef} className={`${styles.showcaseSection} ${isSticky ? styles.sticky : ''}`}>
-      <div ref={contentRef} className={styles.container}>
+      <div className={styles.container}>
         <div className={styles.leftPanel}>
           <div className={styles.textContent}>
             <p className={styles.featureLabel}>Feature No.{activeFeature.featureNumber}</p>
             <h2 className={styles.featureTitle}>{activeFeature.title}</h2>
-            <ul>
-              {activeFeature.description.map((item, index) => (
-                <li key={index}>{item}</li>
-              ))}
-            </ul>
+            <ul>{activeFeature.description.map((item, i) => <li key={i}>{item}</li>)}</ul>
           </div>
           <div className={styles.navigationArrows}>
             <button onClick={handlePrev} aria-label="Previous Feature">←</button>
@@ -161,12 +138,7 @@ const FeatureShowcase = () => {
           <div className={styles.phoneMockup}>
             <div className={styles.phoneScreen}>
               {features.map((feature, index) => (
-                <img
-                  key={feature.featureNumber}
-                  src={feature.image}
-                  alt={feature.title}
-                  className={`${styles.featureImage} ${activeIndex === index ? styles.active : ''}`}
-                />
+                <img key={feature.featureNumber} src={feature.image} alt={feature.title} className={`${styles.featureImage} ${activeIndex === index ? styles.active : ''}`} />
               ))}
             </div>
             <img src="/phone-frame.png" alt="Phone frame" className={styles.phoneFrame} />
@@ -174,22 +146,15 @@ const FeatureShowcase = () => {
         </div>
 
         <div className={styles.rightPanel}>
-            <h3 className={styles.showcaseTitle}>Feature Showcase</h3>
-            <ul className={styles.featureList}>
-                <div 
-                    className={styles.activeIndicator} 
-                    style={{ transform: `translateY(${activeIndex * 40}px)` }}
-                />
-                {features.map((feature, index) => (
-                    <li 
-                        key={feature.featureNumber}
-                        className={activeIndex === index ? styles.activeItem : ''}
-                        onClick={() => handleFeatureClick(index)}
-                    >
-                        Feature {feature.featureNumber} : {feature.title}
-                    </li>
-                ))}
-            </ul>
+          <h3 className={styles.showcaseTitle}>Feature Showcase</h3>
+          <ul className={styles.featureList}>
+            <div className={styles.activeIndicator} style={{ transform: `translateY(${activeIndex * 40}px)` }} />
+            {features.map((feature, index) => (
+              <li key={feature.featureNumber} className={activeIndex === index ? styles.activeItem : ''} onClick={() => handleFeatureClick(index)}>
+                Feature {feature.featureNumber} : {feature.title}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>
