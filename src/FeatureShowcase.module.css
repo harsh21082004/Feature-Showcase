@@ -1,0 +1,252 @@
+.showcaseSection {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #fff;
+    padding: 4rem 2rem;
+    box-sizing: border-box;
+}
+
+
+
+.sticky {
+    position: sticky;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    z-index: 10;
+}
+
+.container {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr 1fr;
+    gap: 2rem;
+    align-items: center;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.leftPanel {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+}
+
+.featureLabel {
+    color: #007aff;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.featureTitle {
+    font-size: 2.5rem;
+    margin-bottom: 1.5rem;
+    color: #1d1d1f;
+}
+
+.textContent ul {
+    list-style: disc;
+    padding-left: 20px;
+    color: #6e6e73;
+    line-height: 1.6;
+}
+
+.navigationArrows {
+    margin-top: 2rem;
+}
+
+.navigationArrows button {
+    background: none;
+    border: 1px solid #d2d2d7;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+    margin-right: 1rem;
+}
+
+.navigationArrows button:hover {
+    background-color: #007aff;
+    color: white;
+    border-color: #007aff;
+}
+
+.centerPanel {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.phoneMockup {
+    position: relative;
+    width: 280px;
+    height: 570px;
+    background: transparent;
+    border-radius: 40px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+}
+
+.phoneScreen {
+    width: 100%;
+    height: 100%;
+    background: black;
+    border-radius: 28px;
+    overflow: hidden;
+    position: relative;
+}
+
+.featureImage {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.5s ease-in-out;
+}
+
+.featureImage.active {
+    opacity: 1;
+}
+
+.phoneFrame {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.rightPanel {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.showcaseTitle {
+    font-size: 1.25rem;
+    margin-bottom: 1.5rem;
+    color: #1d1d1f;
+}
+
+.featureList {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    position: relative;
+}
+
+.featureList li {
+    padding: 0.5rem 1rem 0.5rem 2rem;
+    cursor: pointer;
+    color: #6e6e73;
+    transition: color 0.3s;
+    height: 40px;
+}
+
+.featureList li.activeItem {
+    color: #1d1d1f;
+    font-weight: 600;
+}
+
+.activeIndicator {
+    position: absolute;
+    left: 0;
+    top: 10px;
+    width: 3px;
+    height: 20px;
+    background-color: #007aff;
+    border-radius: 2px;
+    transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+@media (max-width: 992px) {
+    .container {
+        grid-template-columns: 1fr 1fr;
+        grid-template-areas:
+            "left right"
+            "center center";
+    }
+
+    .leftPanel {
+        grid-area: left;
+    }
+
+    .centerPanel {
+        grid-area: center;
+        margin-top: 3rem;
+    }
+
+    .rightPanel {
+        grid-area: right;
+    }
+}
+
+@media (max-width: 768px) {
+    .showcaseSection {
+        padding: 2rem 1rem;
+        min-height: auto;
+    }
+
+    .sticky {
+        position: static;
+    }
+
+    .container {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+            "center"
+            "right"
+            "left";
+        gap: 2rem;
+    }
+
+    .featureTitle {
+        font-size: 2rem;
+    }
+
+    .phoneMockup {
+        width: 250px;
+        height: 510px;
+    }
+
+    .navigationArrows {
+        display: none;
+    }
+
+    .rightPanel,
+    .leftPanel {
+        text-align: center;
+    }
+
+    .textContent ul {
+        display: inline-block;
+        text-align: left;
+    }
+
+    .activeIndicator {
+        display: none;
+    }
+
+    .featureList li {
+        padding: 0.75rem;
+        border-bottom: 1px solid #eee;
+    }
+
+    .featureList li.activeItem {
+        background-color: #f0f2f5;
+        border-radius: 8px;
+    }
+}
